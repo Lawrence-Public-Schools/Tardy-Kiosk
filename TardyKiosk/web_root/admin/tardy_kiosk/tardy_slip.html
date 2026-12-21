@@ -53,7 +53,7 @@
   <body>
     <div id="header" style="text-align: center">~(gpv.header)</div>
     <br />
-    <div id="centerholder"><div id="photoholder"></div></div>
+    <div id="centerholder"><div id="photoholder"><img src="/admin/stp/~(gpv.studentdcid)ph.jpeg" alt="Student photo"></div></div>
     <div><label>Student #:</label> ~(gpv.student_number)</div>
     <div><label>Name:</label> ~(gpv.name)</div>
     <div><label>Date:</label> ~(gpv.date)</div>
@@ -68,25 +68,25 @@
     <div><label>Comment:</label> ~(gpv.comment)</div>
     [/if]
     <div id="footer">~(gpv.footer)</div>
-    <div id="studenttitlephoto2" hidden>~[studenttitlephoto2]</div>
   </body>
 </html>
 <script>
-  $j(document).ready(function () {
-    if (
-      $j("div#studenttitlephoto2 > #student_details_avatar > a > img:first")
-        .length > 0
-    ) {
-      $j("#photoholder").append(
-        $j("div#studenttitlephoto2 > #student_details_avatar > a > img:first"),
-      );
-      //$j("#photoholder > img").attr("height", (parseInt(Number($j("#photoholder > img").attr("height")) * 1.25)));
-      //$j("#photoholder > img").attr("width", (parseInt(Number($j("#photoholder > img").attr("width")) * 1.25)));
-    } else {
-      $j("#photoholder").append(
-        '<div id="student_details_avatar" class="initial_details_avatar"><span class="initial_avatar" style="font-size: 20px;">No Photo</span></div>',
-      );
+  $j(document).ready(async function () {
+    var photo = $j("#photoholder > img")[0];
+
+    // Wait for the full-resolution photo to load.
+    if (photo && !photo.complete) {
+      await new Promise(function (resolve) {
+        photo.addEventListener("load", resolve, { once: true });
+        photo.addEventListener("error", resolve, { once: true });
+      });
     }
+
+    // Display No Photo if the image is unavailable.
+    if (!photo || !photo.naturalWidth) {
+      $j("#photoholder").text("No Photo");
+    }
+
     window.print();
     window.onafterprint = function (event) {
       window.close();
