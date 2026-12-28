@@ -35,6 +35,7 @@
 
     <field table="ATTENDANCE_CODE" field="ID" access="FullAccess" />
     <field table="ATTENDANCE_CODE" field="ATT_CODE" access="FullAccess" />
+    <field table="ATTENDANCE_CODE" field="PRESENCE_STATUS_CD" access="ViewOnly" />
 
     <field table="calendar_day" field="bell_schedule_id" access="ViewOnly" />
     <field table="calendar_day" field="date_value" access="ViewOnly" />

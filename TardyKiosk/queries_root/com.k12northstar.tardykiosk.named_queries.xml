@@ -321,6 +321,72 @@
     ]]>
     </sql>
   </query>
+  <query name="com.k12northstar.tardykiosk.absence_count" coreTable="attendance" flattened="true">
+    <description>Absence Count</description>
+    <args>
+      <arg name="student_number" required="true" description="Student Number" type="primitive"/>
+      <arg name="schoolsdcid" required="true" description="School DCID" type="primitive"/>
+      <arg name="modecode" required="true" description="Mode Code" type="primitive"/>
+      <arg name="ccid" required="false" description="CC ID" type="primitive" default="-1"/>
+      <arg name="term_portion" required="true" description="Term to use" type="primitive"/>
+    </args>
+    <columns>
+      <column column="attendance.id">absencecount</column>
+    </columns>
+      <sql>
+      <![CDATA[
+      SELECT
+          COUNT(att.id) AS absencecount
+      FROM
+          attendance att
+          INNER JOIN students s ON ( att.studentid = s.id )
+          INNER JOIN attendance_code ac ON ( att.attendance_codeid = ac.id )
+      WHERE
+          s.student_number =:student_number
+          AND att.att_mode_code =:modecode
+          AND
+          att.ccid =
+            CASE to_number(:ccid)
+              WHEN -1 THEN att.ccid
+              ELSE to_number(:ccid)
+            END
+          AND att.att_date BETWEEN (
+              SELECT
+                  t1.firstday
+              FROM
+                  terms t1
+              WHERE
+                  t1.schoolid = (
+                      SELECT
+                          s1.school_number
+                      FROM
+                          schools s1
+                      WHERE
+                          s1.dcid =:schoolsdcid
+                  )
+                  AND SYSDATE BETWEEN t1.firstday AND t1.lastday
+                  AND t1.portion = :term_portion
+          ) AND (
+              SELECT
+                  t.lastday
+              FROM
+                  terms t
+              WHERE
+                  t.schoolid = (
+                      SELECT
+                          s.school_number
+                      FROM
+                          schools s
+                      WHERE
+                          s.dcid =:schoolsdcid
+                  )
+                  AND SYSDATE BETWEEN t.firstday AND t.lastday
+                  AND t.portion = :term_portion
+          )
+          AND ac.presence_status_cd = 'Absent'
+      ]]>
+      </sql>
+  </query>
   <query name="com.k12northstar.tardykiosk.attendance_codes" coreTable="attendance_code" flattened="true">
     <description>Attendance Codes</description>
     <args>
