@@ -68,7 +68,7 @@
     <div><label>Total Tardies:</label> ~(gpv.total_tardy_count)</div>
     -->
     ~[if.gpv.slip_disable_comment=0]
-    <div><label>Comment:</label> ~(gpv.comment)</div>
+    <div id="commentrow"><label>Comment:</label> <span id="commenttext">~(gpv.comment)</span></div>
     [/if]
     <div id="footer">~(gpv.footer)</div>
   </body>
@@ -88,6 +88,11 @@
     // Display No Photo if the image is unavailable.
     if (!photo || !photo.naturalWidth) {
       $j("#photoholder").text("No Photo");
+    }
+
+    // Hide the Comment row if nothing is entered.
+    if (!$j("#commenttext").text().trim()) {
+      $j("#commentrow").remove();
     }
 
     window.print();
