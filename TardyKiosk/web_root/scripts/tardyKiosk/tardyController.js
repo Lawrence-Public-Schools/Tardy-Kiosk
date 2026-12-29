@@ -74,6 +74,7 @@
         .then(function() { return checkAttendance(); })
         .then(function() { return submitTardy(); })
         .then(function(attendance) { return getClassTardyCount(attendance) })
+        .then(function(attendance) { return getClassAbsenceCount(attendance) })
         .then(function(attendance) { return getTotalTardyCount(attendance) })
         .then(function(attendance) { return recordTardy(attendance); })
         .then(function(attendance) { closeLoading('tardy'); switch(vm.settings.print_tardy_slip ) {
@@ -95,6 +96,7 @@
 
         submitTardy()
         .then(function(attendance) { return getClassTardyCount(attendance) })
+        .then(function(attendance) { return getClassAbsenceCount(attendance) })
         .then(function(attendance) { return getTotalTardyCount(attendance) })
         .then(function(attendance) { return recordTardy(attendance); })
         .then(function(attendance) { closeLoading('tardy'); switch(vm.settings.print_tardy_slip ) {
@@ -266,6 +268,14 @@
           });
       }
 
+      function getClassAbsenceCount(attendance) {
+        return tardyService.absenceCount(vm.section.student_number, vm.settings.schoolsdcid, (vm.override_section) ? vm.override_section.ccid : vm.section.ccid, vm.settings.total_tardies_by)
+          .then(function(results) {
+            attendance.class_absence_count = results;
+            return attendance;
+          });
+      }
+
       function getTotalTardyCount(attendance) {
         return tardyService.tardyCount(vm.section.student_number, vm.settings.schoolsdcid, null, vm.settings.total_tardies_by, vm.settings.tardy_category)
           .then(function(results) {
@@ -275,8 +285,8 @@
       }
 
       function printSlip(attendance) {
-          window.open('/admin/tardy_kiosk/tardy_slip.html?student_number='+vm.section.student_number+'&sid='+vm.section.studentid+'&name='+vm.section.first_name+' '+vm.section.last_name+'&teacher='+vm.section.teachers_first_name+' '+vm.section.teachers_last_name+'&class='+vm.section.course_name+' '+vm.section.expression+'&class_tardy_count='+attendance.class_tardy_count+'&total_tardy_count='+attendance.total_tardy_count+'&comment='+((attendance.comment) ? attendance.comment : '')+'&slip_disable_comment='+((vm.settings.slip_disable_comment) ? '1' : '0')+'&footer='+((vm.settings.footer != null) ? vm.settings.footer : '')+'&header='+((vm.settings.header != null) ? vm.settings.header : '')+'&code='+vm.tardy_def.code+' - '+vm.tardy_def.description+'&date='+attendance.slip_dates.date+' '+attendance.slip_dates.time, "tardySlipFrame", "width=350,height=300");
-          focusStudentNumber();
+        window.open('/admin/tardy_kiosk/tardy_slip.html?student_number='+vm.section.student_number+'&sid='+vm.section.studentid+'&name='+vm.section.first_name+' '+vm.section.last_name+'&teacher='+vm.section.teachers_first_name+' '+vm.section.teachers_last_name+'&class='+vm.section.course_name+' '+vm.section.expression+'&class_tardy_count='+attendance.class_tardy_count+'&class_absence_count='+attendance.class_absence_count+'&total_tardy_count='+attendance.total_tardy_count+'&comment='+((attendance.comment) ? attendance.comment : '')+'&slip_disable_comment='+((vm.settings.slip_disable_comment) ? '1' : '0')+'&footer='+((vm.settings.footer != null) ? vm.settings.footer : '')+'&header='+((vm.settings.header != null) ? vm.settings.header : '')+'&code='+vm.tardy_def.code+' - '+vm.tardy_def.description+'&date='+attendance.slip_dates.date+' '+attendance.slip_dates.time, "tardySlipFrame", "width=350,height=300");
+        focusStudentNumber();
       }
 
       function focusStudentNumber(keep_values = false) {

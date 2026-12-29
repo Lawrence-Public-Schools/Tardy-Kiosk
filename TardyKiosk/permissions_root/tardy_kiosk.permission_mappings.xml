@@ -5,6 +5,7 @@
    <implies allow="post">/ws/schema/query/com.k12northstar.tardykiosk.meeting_exists</implies>
    <implies allow="post">/ws/schema/query/com.k12northstar.tardykiosk.history</implies>
    <implies allow="post">/ws/schema/query/com.k12northstar.tardykiosk.tardy_count</implies>
+   <implies allow="post">/ws/schema/query/com.k12northstar.tardykiosk.absence_count</implies>
    <implies allow="post">/ws/schema/query/com.k12northstar.tardykiosk.attendance_codes</implies>
    <implies allow="post">/ws/schema/query/com.k12northstar.tardykiosk.attendance_categories</implies>
    <implies allow="post">/ws/schema/query/com.k12northstar.tardykiosk.periods</implies>

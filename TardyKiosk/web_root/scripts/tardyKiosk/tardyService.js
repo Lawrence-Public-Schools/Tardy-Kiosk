@@ -15,7 +15,8 @@
         submitTardy: submitTardy,
         recordTardy: recordTardy,
         prepareTardy: prepareTardy,
-        tardyCount: tardyCount
+        tardyCount: tardyCount,
+        absenceCount: absenceCount
       };
 
       return service;
@@ -258,6 +259,35 @@
         }
 
       }
+
+      function absenceCount(student_number, schoolsdcid, ccid, term_portion) {
+        var url = "/ws/schema/query/com.k12northstar.tardykiosk.absence_count";
+        var payload = {
+          student_number: student_number,
+          schoolsdcid: schoolsdcid,
+          modecode: 'ATT_ModeMeeting',
+          term_portion: term_portion
+        };
+
+        if (ccid) { payload.ccid = ccid; }
+
+        return $http.post(
+          url,
+          payload,
+          { headers: { 'Content-Type': 'application/json' } }
+        )
+        .then(function(response) {
+          if (!response.data.record || !response.data.record[0]) {
+            return 0;
+          }
+
+          return Number(response.data.record[0].absencecount);
+        })
+        .catch(function(error) {
+          return Promise.reject(error);
+        });
+      }
+
 
     }
 
